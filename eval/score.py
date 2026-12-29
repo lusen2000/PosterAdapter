@@ -16,8 +16,8 @@ it is to that reference:
                  + 0.13*text_line + 0.08*palette + 0.12*ssim)
 
 Usage:
-    python eval/score.py                 # score output_v2/* and gen_doubao/*
-    python eval/score.py --det output_v2 --gen gen_doubao --out eval
+    python eval/score.py                 # score gen_expert/* and gen_Seedream_eval_api/*
+    python eval/score.py --det gen_expert --gen gen_Seedream_eval_api --gen-name Seedream --out eval_train10
 """
 from __future__ import annotations
 
@@ -53,12 +53,12 @@ WEIGHTS = {
 }
 METRICS = list(WEIGHTS)
 LABELS = {
-    "dino_cls": "DINOv2 CLS 余弦",
-    "dino_patch": "DINOv2 patch 余弦",
-    "text_f1": "OCR 字符 F1",
-    "text_line": "OCR 行相似度",
-    "palette": "调色板直方图",
-    "ssim": "低分辨率 SSIM",
+    "dino_cls": "DINOv2 CLS cosine",
+    "dino_patch": "DINOv2 patch cosine",
+    "text_f1": "OCR char F1",
+    "text_line": "OCR line similarity",
+    "palette": "Palette histogram",
+    "ssim": "Low-res SSIM",
 }
 NORM_TEXT_KEYS = ("text_f1", "text_line")
 
@@ -310,12 +310,12 @@ def text_diff_report(ref_lines: list[str], cand_lines: list[str], limit: int = 8
             continue
         if best_i >= 0 and best >= 0.45:
             used.add(best_i)
-            diffs.append(f"参考「{rt}」 → 候选「{cl[best_i][0]}」（相似度 {best:.2f}）")
+            diffs.append(f'ref "{rt}" -> candidate "{cl[best_i][0]}" (similarity {best:.2f})')
         else:
-            diffs.append(f"参考「{rt}」 → 候选缺失")
+            diffs.append(f'ref "{rt}" -> missing in candidate')
     for i, (ct, _cn) in enumerate(cl):
         if i not in used:
-            diffs.append(f"候选多出「{ct}」")
+            diffs.append(f'candidate has extra text "{ct}"')
     return diffs[:limit]
 
 
@@ -347,7 +347,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--det", default=str(ROOT / "gen_expert"))
     ap.add_argument("--gen", default=str(ROOT / "gen_Seedream_eval_api"))
-    ap.add_argument("--gen-name", default="Seedream/豆包", help="label used in the report for the generative route")
+    ap.add_argument("--gen-name", default="Seedream", help="label used in the report for the generative route")
     ap.add_argument("--ref", default=str(ROOT / "hk_retail_60_png"))
     ap.add_argument("--out", default=str(ROOT / "eval"))
     ap.add_argument("--skip-gen", action="store_true")
@@ -410,40 +410,42 @@ def main() -> None:
     ref_rows = [r for r in records if r["route"] == "reference"]
 
     md: list[str] = []
-    md.append("# 海报适配评分报告（参考图 = 100 分）")
+    md.append("# Poster Adaptation Scoring Report (reference = 100)")
     md.append("")
-    md.append("同一张参考图（`hk_retail_60_png`）视为满分标准答案：参考图与自己比较在所有指标上都是 1.0，综合分 100.0。"
-              f"确定性路线（`{Path(args.det).name}` 的适配结果）与生成式路线（`{gen_name}`）用完全相同的公式对同一参考图打分，"
-              "分数表示\"与参考图的相似度\"，不是绝对设计质量分。")
+    md.append("The official reference image (`hk_retail_60_png`) is treated as the ground truth: "
+              "compared with itself every metric is 1.0 and the total score is 100.0. "
+              f"The deterministic route (`{Path(args.det).name}` outputs) and the generative route (`{gen_name}`) "
+              "are scored against the same reference with the same formula; the score measures similarity "
+              "to the reference, not absolute design quality.")
     md.append("")
-    md.append("## 评分方法")
+    md.append("## Scoring method")
     md.append("")
-    md.append("| 指标 | 权重 | 衡量什么 | 实现 |")
+    md.append("| Metric | Weight | What it measures | Implementation |")
     md.append("| --- | --- | --- | --- |")
     desc = {
-        "dino_cls": ("语义 / 素材 / 整体视觉", "DINOv2 ViT-S/14 CLS 向量余弦"),
-        "dino_patch": ("版式 / 区域位置", "DINOv2 16×16 patch 向量逐格余弦均值"),
-        "text_f1": ("文案是否准确完整", "RapidOCR 文本规范化后字符多重集 F1"),
-        "text_line": ("文案行级别结构", "按字长加权的 OCR 行编辑相似度（与候选任一行取最优）"),
-        "palette": ("品牌配色", "RGB 4×4×4 直方图交集"),
-        "ssim": ("低层构图（大块明暗/色块位置）", "96×96 灰度图 SSIM"),
+        "dino_cls": ("semantics / subject / overall look", "cosine of DINOv2 ViT-S/14 CLS embeddings"),
+        "dino_patch": ("layout / regional placement", "mean cosine of DINOv2 16x16 patch tokens"),
+        "text_f1": ("copy accuracy and completeness", "RapidOCR normalised character-multiset F1"),
+        "text_line": ("line-level copy structure", "length-weighted OCR line edit similarity (best match in candidate)"),
+        "palette": ("brand colours", "RGB 4x4x4 histogram intersection"),
+        "ssim": ("low-level composition (light/dark blocks)", "SSIM on 96x96 grayscale thumbnails"),
     }
     for k, w in WEIGHTS.items():
         what, how = desc[k]
         md.append(f"| `{k}` {LABELS[k]} | {w:.2f} | {what} | {how} |")
     md.append("")
-    md.append("综合分 = 100 × Σ(权重 × 指标)。所有指标对相同输入取 1.0（参考图自检 = 100.0）。")
+    md.append("Total score = 100 x sum(weight x metric). Every metric equals 1.0 on identical images (reference self-check = 100.0).")
     md.append("")
-    md.append("## 总览")
+    md.append("## Overview")
     md.append("")
-    head = "| 路线 | 样本数 | 综合分 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |"
+    head = "| Route | Samples | Total | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |"
     md.append(head)
     md.append("| --- | --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
     if ref_rows:
-        md.append(fmt_row("参考图（自检，满分基准）", ref_rows, len(ref_rows)))
-    md.append(fmt_row("确定性路线（adapter）", det_rows, len(det_rows)))
+        md.append(fmt_row("Reference (self-check, 100 baseline)", ref_rows, len(ref_rows)))
+    md.append(fmt_row("Deterministic route (Expert adapter)", det_rows, len(det_rows)))
     if gen_rows:
-        md.append(fmt_row(f"生成式路线（{gen_name}）", gen_rows, len(gen_rows)))
+        md.append(fmt_row(f"Generative route ({gen_name})", gen_rows, len(gen_rows)))
     md.append("")
 
     # paired comparisons (same poster + same size)
@@ -451,30 +453,39 @@ def main() -> None:
     paired = [(det_map[(g["poster"], g["size"])], g) for g in gen_rows if (g["poster"], g["size"]) in det_map]
     fig_label = "Seedream" if "seed" in gen_name.lower() else "Gen"
 
+    def _outcome(d_: dict, g_: dict) -> int:
+        """1 = generative wins, -1 = expert wins, 0 = tie (within 0.001 point)."""
+        diff = g_["score"] - d_["score"]
+        if abs(diff) <= 0.001:
+            return 0
+        return 1 if diff > 0 else -1
+
     if paired:
         d, g = paired[0]
-        md.append(f"## 同一样本直接对比（示例）：{g['poster']} → {g['size']}")
+        md.append(f"## Same-sample comparison (example): {g['poster']} -> {g['size']}")
         md.append("")
-        md.append("| 路线 | 综合分 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |")
+        md.append("| Route | Total | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |")
         md.append("| --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
-        md.append("| 参考图 | 100.0 | " + " | ".join(["100.0"] * len(METRICS)) + " |")
-        md.append(f"| 确定性路线 | {d['score']:.1f} | " + " | ".join(f"{d[k] * 100:.1f}" for k in METRICS) + " |")
-        md.append(f"| 生成式（{gen_name}） | {g['score']:.1f} | " + " | ".join(f"{g[k] * 100:.1f}" for k in METRICS) + " |")
+        md.append("| Reference | 100.0 | " + " | ".join(["100.0"] * len(METRICS)) + " |")
+        md.append(f"| Deterministic route | {d['score']:.1f} | " + " | ".join(f"{d[k] * 100:.1f}" for k in METRICS) + " |")
+        md.append(f"| Generative ({gen_name}) | {g['score']:.1f} | " + " | ".join(f"{g[k] * 100:.1f}" for k in METRICS) + " |")
         md.append("")
         ref_path = ref_root / f"{g['poster']}_{g['size']}.png"
         ref_lines = ocr_cache.lines(ref_path)
         gen_lines = ocr_cache.lines(Path(g["cand"]))
         diffs = text_diff_report(ref_lines, gen_lines)
-        md.append(f"{gen_name} 输出与参考图的 OCR 文字差异（节选）：")
+        md.append(f"OCR text differences between the {gen_name} output and the reference (excerpt):")
         md.append("")
-        for line in diffs or ["（无明显差异）"]:
+        for line in diffs or ["(no significant difference)"]:
             md.append(f"- {line}")
         md.append("")
         det_path = Path(d["cand"])
         if det_path.exists():
             fig_name = f"compare_{g['poster']}_{g['size']}.png"
-            make_compare_figure(out_dir / fig_name, ref_path, det_path, Path(g["cand"]), {"det": d, "gen": g}, gen_label=fig_label)
-            md.append(f"对比图：`{out_dir / fig_name}`（左：参考图，中：确定性路线，右：{gen_name}）。")
+            fig_path = out_dir / "figs" / fig_name
+            fig_path.parent.mkdir(parents=True, exist_ok=True)
+            make_compare_figure(fig_path, ref_path, det_path, Path(g["cand"]), {"det": d, "gen": g}, gen_label=fig_label)
+            md.append(f"Comparison figure: `{fig_path}` (left: reference, middle: {gen_name}, right: Expert deterministic).")
             md.append("")
 
     if len(paired) > 1:
@@ -484,33 +495,33 @@ def main() -> None:
             return {k: float(np.mean([r[k] for r in sub])) for k in METRICS + ["score"]}
 
         da, ga = _avg([d for d, _ in paired]), _avg([g for _, g in paired])
-        md.append(f"## 配对对比汇总（共同样本 {n} 对）")
+        md.append(f"## Paired comparison summary ({n} shared pairs)")
         md.append("")
-        md.append("| 路线 | 样本数 | 综合分 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |")
+        md.append("| Route | Samples | Total | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |")
         md.append("| --- | --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
-        md.append(f"| 确定性路线（adapter） | {n} | {da['score']:.1f} | " + " | ".join(f"{da[k] * 100:.1f}" for k in METRICS) + " |")
-        md.append(f"| 生成式路线（{gen_name}） | {n} | {ga['score']:.1f} | " + " | ".join(f"{ga[k] * 100:.1f}" for k in METRICS) + " |")
-        md.append(f"| 差值（生成 − 专家） | — | {ga['score'] - da['score']:+.1f} | " + " | ".join(f"{(ga[k] - da[k]) * 100:+.1f}" for k in METRICS) + " |")
+        md.append(f"| Deterministic route (Expert adapter) | {n} | {da['score']:.1f} | " + " | ".join(f"{da[k] * 100:.1f}" for k in METRICS) + " |")
+        md.append(f"| Generative route ({gen_name}) | {n} | {ga['score']:.1f} | " + " | ".join(f"{ga[k] * 100:.1f}" for k in METRICS) + " |")
+        md.append(f"| Difference (generative - expert) | — | {ga['score'] - da['score']:+.1f} | " + " | ".join(f"{(ga[k] - da[k]) * 100:+.1f}" for k in METRICS) + " |")
         md.append("")
-        wins = sum(1 for d, g in paired if g["score"] > d["score"])
-        ties = sum(1 for d, g in paired if abs(g["score"] - d["score"]) < 1e-9)
-        md.append(f"逐对比较（按综合分）：生成式胜出 {wins}/{n} 对，平局 {ties} 对，专家胜出 {n - wins - ties}/{n} 对。")
+        wins = sum(1 for d, g in paired if _outcome(d, g) > 0)
+        ties = sum(1 for d, g in paired if _outcome(d, g) == 0)
+        md.append(f"Pairwise comparison (by total score): generative wins {wins}/{n}, ties {ties}, expert wins {n - wins - ties}/{n}.")
         md.append("")
         posters = sorted({d["poster"] for d, _ in paired}, key=lambda s: int(s.replace("poster", "")))
-        md.append("### 配对对比：按海报")
+        md.append("### Pairwise comparison: by poster")
         md.append("")
-        md.append("| 海报 | 配对数 | 专家均分 | 生成均分 | 差值（生成 − 专家） | 生成胜出 |")
+        md.append("| Poster | Pairs | Expert mean | Generative mean | Diff (generative - expert) | Generative wins |")
         md.append("| --- | --- | --- | --- | --- | --- |")
         for p in posters:
             ps = [(d, g) for d, g in paired if d["poster"] == p]
             dm = float(np.mean([d["score"] for d, _ in ps]))
             gm = float(np.mean([g["score"] for _, g in ps]))
-            w = sum(1 for d, g in ps if g["score"] > d["score"])
+            w = sum(1 for d, g in ps if _outcome(d, g) > 0)
             md.append(f"| {p} | {len(ps)} | {dm:.1f} | {gm:.1f} | {gm - dm:+.1f} | {w}/{len(ps)} |")
         md.append("")
-        md.append("### 配对对比：按尺寸")
+        md.append("### Pairwise comparison: by size")
         md.append("")
-        md.append("| 尺寸 | 配对数 | 专家均分 | 生成均分 | 差值（生成 − 专家） | 生成胜出 |")
+        md.append("| Size | Pairs | Expert mean | Generative mean | Diff (generative - expert) | Generative wins |")
         md.append("| --- | --- | --- | --- | --- | --- |")
         for key in SIZES:
             if key in skip_sizes:
@@ -520,15 +531,15 @@ def main() -> None:
                 continue
             dm = float(np.mean([d["score"] for d, _ in ps]))
             gm = float(np.mean([g["score"] for _, g in ps]))
-            w = sum(1 for d, g in ps if g["score"] > d["score"])
+            w = sum(1 for d, g in ps if _outcome(d, g) > 0)
             md.append(f"| {key} | {len(ps)} | {dm:.1f} | {gm:.1f} | {gm - dm:+.1f} | {w}/{len(ps)} |")
         md.append("")
 
     # per-poster summary of deterministic route
     if det_rows:
-        md.append(f"## 确定性路线分明细（{Path(args.det).name}）")
+        md.append(f"## Deterministic route detail ({Path(args.det).name})")
         md.append("")
-        md.append("| 海报 | 尺寸数 | 平均分 | 最低分 | 最低尺寸 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |")
+        md.append("| Poster | Sizes | Mean | Min | Min size | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |")
         md.append("| --- | --- | --- | --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
         posters = sorted({r["poster"] for r in det_rows}, key=lambda s: int(s.replace("poster", "")))
         for p in posters:
@@ -538,9 +549,9 @@ def main() -> None:
             cells += [f"{np.mean([r[k] for r in rs]) * 100:.1f}" for k in METRICS]
             md.append("| " + " | ".join(cells) + " |")
         md.append("")
-        md.append("### 各尺寸明细（确定性路线）")
+        md.append("### Per-size detail (deterministic route)")
         md.append("")
-        md.append("| 海报 | 尺寸 | 综合分 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |")
+        md.append("| Poster | Size | Total | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |")
         md.append("| --- | --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
         for r in det_rows:
             md.append(
@@ -551,9 +562,9 @@ def main() -> None:
         md.append("")
 
     if gen_rows:
-        md.append(f"## 生成式路线分明细（{gen_name}）")
+        md.append(f"## Generative route detail ({gen_name})")
         md.append("")
-        md.append("| 海报 | 尺寸数 | 平均分 | 最低分 | 最低尺寸 | " + " | ".join(f"{LABELS[k]}×100" for k in METRICS) + " |")
+        md.append("| Poster | Sizes | Mean | Min | Min size | " + " | ".join(f"{LABELS[k]} x100" for k in METRICS) + " |")
         md.append("| --- | --- | --- | --- | --- | " + " | ".join(["---"] * len(METRICS)) + " |")
         posters = sorted({r["poster"] for r in gen_rows}, key=lambda s: int(s.replace("poster", "")))
         for p in posters:
@@ -564,17 +575,17 @@ def main() -> None:
             md.append("| " + " | ".join(cells) + " |")
         md.append("")
 
-    md.append("## 说明与局限")
+    md.append("## Notes and limitations")
     md.append("")
-    md.append("- 参考图=100 是\"与标准答案的相似度\"，不是绝对设计质量分；两条路线只有在同一海报、同一尺寸配对时才可直接比较。")
-    md.append("- 确定性路线是从一张源图重新解析并重排，版式不会与参考图逐像素一致，因此 DINO patch 与 SSIM 偏低是结构性的；")
-    md.append("  它的排版与文案来自源图 OCR，可能出现小字漏识或换行差异。")
-    md.append("- 生成式路线是图像模型重绘：版式/素材可能更接近参考图，但文字可能有错字、缺漏或重绘，品牌资产不是原始像素。")
-    md.append("  客户端导出的图片右下角带“豆包AI生成”水印，评测时原样保留（OCR 会多出这几个字）；API 调用设置 `watermark=false` 则无水印。")
-    md.append("- 两条路线可使用不同数量的样本（例如生成式只生成了 7 个其他尺寸），总览均值不可混用；请看“配对对比”与 `scores.csv`。")
+    md.append("- Reference = 100 measures similarity to the ground-truth creative, not absolute design quality; the two routes are directly comparable only on paired (same poster, same size) samples.")
+    md.append("- The deterministic route re-parses and re-lays out the source poster, so its layout does not match the reference pixel-for-pixel; low DINO patch and SSIM are structural.")
+    md.append("  Its copy comes from source OCR and may miss small text or wrap lines differently.")
+    md.append("- The generative route repaints the image: layout and artwork may be closer to the reference, but copy may contain typos, omissions or redrawn glyphs, and brand assets are not original pixels.")
+    md.append("  Client-exported images carry a 'Doubao AI generated' watermark (kept as-is in scoring, so OCR sees extra characters); API calls set `watermark=false` and have no watermark.")
+    md.append("- The two routes may cover different sample counts (e.g. generative run for 7 other sizes); do not mix overview means — use the paired comparison and `scores.csv`.")
     if args.gen_note:
         md.append(f"- {args.gen_note}")
-    md.append(f"- 计算耗时 {time.time() - t0:.1f}s；明细在 `scores.csv`，OCR 缓存 `cache_ocr.json`。")
+    md.append(f"- Elapsed {time.time() - t0:.1f}s; details in `scores.csv`, OCR cache in `cache_ocr.json`.")
     (out_dir / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"wrote {out_dir / 'report.md'} ({len(records)} rows, {time.time() - t0:.1f}s)")
     for r in records[:3]:
