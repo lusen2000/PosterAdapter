@@ -178,7 +178,7 @@ python eval/score.py --det gen_expert --gen gen_Seedream_eval_api --gen-name See
 
 Full detail: `eval_train10/report.md` (auto-generated, English), `scores.csv`
 (141 rows incl. the reference self-check), `figs/` (comparison figures), `sheets/`
-(per-poster contact sheets). Chinese narrative report: `docs/测评报告.md`.
+(per-poster contact sheets).
 
 ## Project layout
 
@@ -190,9 +190,7 @@ expert/                      Expert pipeline: sizes, spec, ocr, imaging, parser,
   static/                    fit.js (text fitting + issue detection) and NotoSansSC-VF.ttf
 eval/score.py                paired scoring CLI (requirements in eval/requirements.txt)
 eval_train10/                training-set evaluation: report.md, scores.csv, figs/, sheets/
-docs/                        Chinese notes: 测评报告.md (training-set evaluation report),
-                             seedream_eval_cn.md (Seedream route + eval),
-                             parse_walkthrough_cn.md, key_discriminators_cn.md, design notes
+requirements.txt             Python dependencies for the two routes
 .env.example                 ARK_API_KEY placeholder (copy to .env)
 ```
 
