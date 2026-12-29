@@ -1,0 +1,47 @@
+<div id="canvas" class="rich tall" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;background:{{ bg_css }};">
+  <div class="rt-wrap">
+    {% if hero %}
+    <div class="rt-hero" style="height:{{ hero_h }}px;"><img src="{{ hero.src }}" alt=""></div>
+    {% endif %}
+
+    <div class="rt-copy">
+      {% if badge %}
+      <div class="rt-badge fit" data-slot="badge" style="background:{{ badge.bg }};color:{{ badge.color }};font-size:{{ badge.fs }}px;" data-min="{{ badge.min }}">{{ badge.text }}</div>
+      {% endif %}
+      {% if headline %}
+      <div class="rt-headline fit" data-slot="headline" style="color:{{ headline.color }};font-size:{{ headline.fs }}px;" data-min="{{ headline.min }}">{{ headline.text }}</div>
+      {% endif %}
+      {% if subhead %}
+      <div class="rt-sub fit" data-slot="subhead" style="color:{{ subhead.color }};font-size:{{ subhead.fs }}px;" data-min="{{ subhead.min }}">{{ subhead.text }}</div>
+      {% endif %}
+    </div>
+
+    {% if panels %}
+    <div class="rt-panels {{ panel_dir }}" style="gap:{{ gap }}px;">
+      {% for p in panels %}<img src="{{ p.src }}" alt="" style="width:{{ p.w }}px;height:{{ p.h }}px;">{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if price or cta %}
+    <div class="rt-actions">
+      {% if price %}
+      <div class="rt-price fit" data-slot="price" style="color:{{ price.color }};font-size:{{ price.fs }}px;" data-min="{{ price.min }}">{{ price.text }}</div>
+      {% endif %}
+      {% if cta %}
+      <div class="rt-cta fit" data-slot="cta" style="background:{{ cta.bg }};color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if brand %}
+    <div class="rt-brand">
+      {% if brand.kind == 'image' %}{% for src in brand.images %}<img src="{{ src }}" alt="" style="height:{{ brand.height }}px;">{% endfor %}{% else %}<span class="brand-txt" style="color:{{ brand.color }};font-size:{{ brand.fs }}px;">{{ brand.text }}</span>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if disc %}
+    <div class="rt-disc fit" data-slot="disc" style="color:{{ disc.color }};font-size:{{ disc.fs }}px;" data-min="6">{{ disc.text }}</div>
+    {% endif %}
+  </div>
+</div>

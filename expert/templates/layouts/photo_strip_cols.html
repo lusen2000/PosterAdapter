@@ -1,0 +1,36 @@
+<div id="canvas" class="photo strip cols{% if mini %} mini{% endif %}" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;--slotw:{{ slot_w }}px;background:{{ bg_css }};">
+  <div class="ps-photo" style="width:{{ slot_w }}px;">
+    <img src="{{ hero.src }}" alt="" style="object-position:50% {{ photo_pos }}%;">
+  </div>
+
+  <div class="ps-cols">
+    {% if slogan %}
+    <div class="ps-slogan fit" data-slot="slogan" style="color:{{ slogan.color }};font-size:{{ slogan.fs }}px;" data-min="{{ slogan.min }}">{{ slogan.text }}</div>
+    {% endif %}
+    {% if divider %}
+    <div class="ps-div" style="width:{{ divider.w }}px;height:{{ divider.h }}px;background:{{ divider.color }};"></div>
+    {% endif %}
+    <div class="ps-prod">
+      <div class="ps-pline">
+        {% if title %}
+        <div class="ps-title fit" data-slot="title" style="color:{{ title.color }};font-size:{{ title.fs }}px;" data-min="{{ title.min }}">{{ title.text }}</div>
+        {% endif %}
+        {% if price %}
+        <div class="ps-price fit" data-slot="price" style="color:{{ price.color }};font-size:{{ price.fs }}px;" data-min="{{ price.min }}">{{ price.text }}</div>
+        {% endif %}
+      </div>
+      {% if subhead %}
+      <div class="ps-sub fit" data-slot="subhead" style="color:{{ subhead.color }};font-size:{{ subhead.fs }}px;" data-min="{{ subhead.min }}">{{ subhead.text }}</div>
+      {% endif %}
+      {% if cta %}
+      <div class="ps-cta fit" data-slot="cta" style="color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+      {% endif %}
+    </div>
+    {% if logo %}
+    <div class="ps-logo">{% for im in logo.images %}<img src="{{ im.src }}" alt="" style="height:{{ logo.height }}px;">{% endfor %}</div>
+    {% elif brand_txt %}
+    <div class="ps-logo"><span class="brand-txt" style="color:{{ brand_txt.color }};font-size:{{ brand_txt.fs }}px;">{{ brand_txt.text }}</span></div>
+    {% endif %}
+  </div>
+</div>

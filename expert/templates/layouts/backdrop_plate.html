@@ -1,0 +1,8 @@
+<div id="canvas" class="bd bd-plate" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;background:{{ bg_css }};">
+  <div class="bdp-art" style="left:{{ art_x }}px;top:{{ art_y }}px;width:{{ art_w }}px;height:{{ art_h }}px;background-image:url('{{ art_src }}');">
+    {% for b in blocks %}
+    <div class="bd-el fit" data-slot="{{ b.slot }}" style="left:{{ b.left }}%;top:{{ b.top }}%;width:{{ b.w }}%;height:{{ b.h }}%;color:{{ b.color }};font-size:{{ b.fs }}px;font-weight:{{ b.weight }};{% if b.pill %}background:{{ b.pill }};border-radius:999px;padding:0 0.35em;{% endif %}" data-min="{{ b.min }}">{{ b.text }}</div>
+    {% endfor %}
+  </div>
+</div>

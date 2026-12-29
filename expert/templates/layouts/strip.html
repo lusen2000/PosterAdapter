@@ -1,0 +1,36 @@
+<div id="canvas" class="strip{% if mini %} mini{% endif %}{% if not has_visual %} no-visual{% endif %}" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;{% if brand %}--brand-h:{{ brand.height }}px;{% endif %}background:{{ bg_css }};">
+  <div class="strip-wrap">
+    {% if brand %}
+      {% if brand.kind == 'image' %}
+      <div class="s-brand">{% for src in brand.images %}<img src="{{ src }}" alt="">{% endfor %}</div>
+      {% else %}
+      <div class="s-brand txt" style="color:{{ brand.color }};font-size:{{ brand.fs }}px;">{{ brand.text }}</div>
+      {% endif %}
+    {% endif %}
+
+    <div class="s-copy">
+      {% if headline %}
+      <div class="s-headline fit" data-slot="headline" style="color:{{ headline.color }};font-size:{{ headline.fs }}px;" data-min="{{ headline.min }}">{{ headline.text }}</div>
+      {% endif %}
+      {% if subhead %}
+      <div class="s-sub fit" data-slot="subhead" style="color:{{ subhead.color }};font-size:{{ subhead.fs }}px;" data-min="{{ subhead.min }}">{{ subhead.text }}</div>
+      {% endif %}
+      {% if disc and not mini %}
+      <div class="s-disc fit" data-slot="disc" style="color:{{ disc.color }};font-size:{{ disc.fs }}px;" data-min="7">{{ disc.text }}</div>
+      {% endif %}
+    </div>
+
+    {% if price %}
+    <div class="s-price fit" data-slot="price" style="color:{{ price.color }};font-size:{{ price.fs }}px;" data-min="{{ price.min }}">{{ price.text }}</div>
+    {% endif %}
+
+    {% if visual %}
+    <div class="s-visual"><img src="{{ visual.src }}" alt=""></div>
+    {% endif %}
+
+    {% if cta %}
+    <div class="s-cta fit" data-slot="cta" style="background:{{ cta.bg }};color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+    {% endif %}
+  </div>
+</div>

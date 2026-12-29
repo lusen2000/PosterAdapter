@@ -1,0 +1,11 @@
+<div id="canvas" class="bd bd-split {{ orient }}" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;background:{{ bg_css }};">
+  <div class="bds-art"><img src="{{ art_src }}" alt="" style="width:{{ art_w }}px;height:{{ art_h }}px;"></div>
+  <div class="bds-copy" style="padding:{{ pad_y }}px {{ pad_x }}px;">
+    {% for b in blocks %}
+    <div class="bds-row" style="height:{{ b.h }}px;width:{{ b.w }}%;">
+      <div class="bds-el fit{% if b.pill %} pill{% endif %}" data-slot="{{ b.slot }}" style="color:{{ b.color }};font-size:{{ b.fs }}px;font-weight:{{ b.weight }};{% if b.pill %}background:{{ b.pill }};{% endif %}" data-min="{{ b.min }}">{{ b.text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>

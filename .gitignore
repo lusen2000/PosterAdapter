@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.idea/
+docs/
+# Dataset and generated results are local-only (large, reproducible)
+hk_retail_60_png/
+gen_*/
+output*/
+
+eval_train10

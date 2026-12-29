@@ -1,0 +1,9 @@
+torch
+torchvision
+timm
+# CPU wheels (smaller download):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+#   pip install timm
+# The eval script sets HF_ENDPOINT=https://hf-mirror.com if unset, so the
+# DINOv2 ViT-S/14 weights download through the mirror when huggingface.co is
+# unreachable.

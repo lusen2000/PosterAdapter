@@ -1,0 +1,51 @@
+<div id="canvas" class="rich strip{% if mini %} mini{% endif %}" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;background:{{ bg_css }};">
+  <div class="rs-wrap">
+    {% if hero %}
+    <div class="rs-hero"><img src="{{ hero.src }}" alt="" style="width:{{ hero.w }}px;height:{{ hero.h }}px;"></div>
+    {% endif %}
+
+    <div class="rs-copy">
+      {% if badge %}
+      <div class="rs-badge fit" data-slot="badge" style="background:{{ badge.bg }};color:{{ badge.color }};font-size:{{ badge.fs }}px;" data-min="{{ badge.min }}">{{ badge.text }}</div>
+      {% endif %}
+      {% if headline %}
+      <div class="rs-headline fit" data-slot="headline" style="color:{{ headline.color }};font-size:{{ headline.fs }}px;" data-min="{{ headline.min }}">{{ headline.text }}</div>
+      {% endif %}
+      {% if subhead %}
+      <div class="rs-sub fit" data-slot="subhead" style="color:{{ subhead.color }};font-size:{{ subhead.fs }}px;" data-min="{{ subhead.min }}">{{ subhead.text }}</div>
+      {% endif %}
+      {% if disc %}
+      <div class="rs-disc fit" data-slot="disc" style="color:{{ disc.color }};font-size:{{ disc.fs }}px;" data-min="5">{{ disc.text }}</div>
+      {% endif %}
+    </div>
+
+    {% if panels %}
+    <div class="rs-panels" style="gap:{{ gap }}px;">
+      {% for p in panels %}<img src="{{ p.src }}" alt="" style="width:{{ p.w }}px;height:{{ p.h }}px;">{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if mini %}
+      {% if cta %}
+      <div class="rs-cta fit" data-slot="cta" style="background:{{ cta.bg }};color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+      {% endif %}
+      {% if brand %}
+      <div class="rs-brand">
+        {% if brand.kind == 'image' %}{% for src in brand.images %}<img src="{{ src }}" alt="" style="height:{{ brand.height }}px;">{% endfor %}{% else %}<span class="brand-txt" style="color:{{ brand.color }};font-size:{{ brand.fs }}px;">{{ brand.text }}</span>{% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="rs-side">
+        {% if brand %}
+        <div class="rs-brand">
+          {% if brand.kind == 'image' %}{% for src in brand.images %}<img src="{{ src }}" alt="" style="height:{{ brand.height }}px;">{% endfor %}{% else %}<span class="brand-txt" style="color:{{ brand.color }};font-size:{{ brand.fs }}px;">{{ brand.text }}</span>{% endif %}
+        </div>
+        {% endif %}
+        {% if cta %}
+        <div class="rs-cta fit" data-slot="cta" style="background:{{ cta.bg }};color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>

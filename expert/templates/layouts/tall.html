@@ -1,0 +1,41 @@
+<div id="canvas" class="tall{% if not has_visual %} no-visual{% endif %}" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;{% if brand %}--brand-h:{{ brand.height }}px;{% endif %}background:{{ bg_css }};">
+  <div class="t-wrap">
+    {% if brand or headline or subhead %}
+    <div class="t-top">
+      {% if brand %}
+        {% if brand.kind == 'image' %}
+        <div class="t-brand">{% for src in brand.images %}<img src="{{ src }}" alt="">{% endfor %}</div>
+        {% else %}
+        <div class="t-brand txt" style="color:{{ brand.color }};font-size:{{ brand.fs }}px;">{{ brand.text }}</div>
+        {% endif %}
+      {% endif %}
+      {% if headline %}
+      <div class="t-headline fit" data-slot="headline" style="color:{{ headline.color }};font-size:{{ headline.fs }}px;" data-min="{{ headline.min }}">{{ headline.text }}</div>
+      {% endif %}
+      {% if subhead %}
+      <div class="t-sub fit" data-slot="subhead" style="color:{{ subhead.color }};font-size:{{ subhead.fs }}px;" data-min="{{ subhead.min }}">{{ subhead.text }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if visual %}
+    <div class="t-mid"><img src="{{ visual.src }}" alt=""></div>
+    {% endif %}
+
+    {% if price or cta %}
+    <div class="t-bottom">
+      {% if price %}
+      <div class="t-price fit" data-slot="price" style="color:{{ price.color }};font-size:{{ price.fs }}px;" data-min="{{ price.min }}">{{ price.text }}</div>
+      {% endif %}
+      {% if cta %}
+      <div class="t-cta fit" data-slot="cta" style="background:{{ cta.bg }};color:{{ cta.color }};font-size:{{ cta.fs }}px;" data-min="{{ cta.min }}">{{ cta.text }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if disc %}
+    <div class="t-disc fit" data-slot="disc" style="color:{{ disc.color }};font-size:{{ disc.fs }}px;" data-min="7">{{ disc.text }}</div>
+    {% endif %}
+  </div>
+</div>

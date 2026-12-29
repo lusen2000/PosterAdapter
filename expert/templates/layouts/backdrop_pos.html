@@ -1,0 +1,6 @@
+<div id="canvas" class="bd" data-key="{{ key }}" data-family="{{ family }}"
+     style="width:{{ W }}px;height:{{ H }}px;--w:{{ W }}px;--h:{{ H }}px;background:{{ bg_css }};">
+  {% for b in blocks %}
+  <div class="bd-el fit" data-slot="{{ b.slot }}" style="left:{{ b.left }}%;top:{{ b.top }}%;width:{{ b.w }}%;height:{{ b.h }}%;color:{{ b.color }};font-size:{{ b.fs }}px;font-weight:{{ b.weight }};{% if b.pill %}background:{{ b.pill }};border-radius:999px;padding:0 0.35em;{% endif %}" data-min="{{ b.min }}">{{ b.text }}</div>
+  {% endfor %}
+</div>
